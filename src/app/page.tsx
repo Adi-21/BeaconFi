@@ -51,6 +51,7 @@ export default function Home() {
   const [selectedRole, setSelectedRole] = useState<'supplier' | 'lp' | 'verifier' | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
 
   const handleRoleSelect = (role: 'supplier' | 'lp' | 'verifier') => {
     setSelectedRole(role);
@@ -96,22 +97,23 @@ export default function Home() {
         setSelectedRole(storedRole as 'supplier' | 'lp' | 'verifier');
         setShowWelcome(false);
       }
+      // intro disabled
     }
   }, []);
 
   useEffect(() => {
-    if (authenticated && selectedRole === 'supplier' && !isRedirecting) {
+    if (!showIntro && authenticated && selectedRole === 'supplier' && !isRedirecting) {
       setIsRedirecting(true);
       router.push('/dashboard/supplier');
       if (typeof window !== 'undefined') {
         localStorage.removeItem('selectedRole');
       }
-    } else if (authenticated && !selectedRole && !isRedirecting) {
+    } else if (!showIntro && authenticated && !selectedRole && !isRedirecting) {
       setSelectedRole('supplier');
       if (typeof window !== 'undefined') {
         localStorage.setItem('selectedRole', 'supplier');
       }
-    } else if (isConnected && selectedRole && !isRedirecting) {
+    } else if (!showIntro && isConnected && selectedRole && !isRedirecting) {
       if (selectedRole === 'lp') {
         setIsRedirecting(true);
         router.push('/dashboard/lp/deposit');
@@ -126,7 +128,7 @@ export default function Home() {
         }
       }
     }
-  }, [authenticated, isConnected, selectedRole, router, isRedirecting]);
+  }, [authenticated, isConnected, selectedRole, router, isRedirecting, showIntro]);
 
   useEffect(() => {
     if (isRedirecting) {
@@ -137,13 +139,16 @@ export default function Home() {
     }
   }, [isRedirecting]);
 
+  // intro disabled
+  useEffect(() => { return () => {}; }, []);
+
   const selectedRoleData = roles.find(role => role.id === selectedRole);
 
   if (!ready) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-600 border-t-[#ff5c00] rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-8 h-8 border-2 border-gray-600 border-t-[#f0b90b] rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-white text-sm">Initializing...</p>
         </div>
       </div>
@@ -154,7 +159,7 @@ export default function Home() {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-600 border-t-[#ff5c00] rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-8 h-8 border-2 border-gray-600 border-t-[#f0b90b] rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-white text-sm">Redirecting to dashboard...</p>
         </div>
       </div>
@@ -163,14 +168,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* intro disabled */}
       {/* Header with curved bottom */}
       <div className="relative bg-white shadow-sm">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#ff5c00] to-orange-600 opacity-5"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f] to-orange-600 opacity-5"></div>
         <div className="relative px-8 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-[#ff5c00] to-orange-600 rounded-2xl flex items-center justify-center">
-                <span className="text-white font-bold text-xl">M</span>
+              <div className="w-12 h-12 bg-gradient-to-r from-[#f0b90b] to-orange-600 rounded-2xl flex items-center justify-center">
+                <span className="text-white font-bold text-xl">BF</span>
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">BeaconFi</h1>
@@ -207,7 +213,7 @@ export default function Home() {
                 <div className="text-center mb-16">
                   <h1 className="text-6xl font-bold text-gray-900 mb-6 leading-tight">
                     Transform Your Invoices Into
-                    <span className="text-[#ff5c00]"> Instant Liquidity</span>
+                    <span className="text-[#f0b90b]"> Instant Liquidity</span>
                   </h1>
                   <p className="text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
                     Join the future of decentralized invoice financing. Get paid instantly, earn yield, or secure the network.
@@ -218,7 +224,7 @@ export default function Home() {
                 <div className="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100 max-w-4xl mx-auto">
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-[#ff5c00] rounded-2xl flex items-center justify-center">
+                      <div className="w-12 h-12 bg-[#f0b90b] rounded-2xl flex items-center justify-center">
                         <span className="text-white font-bold">M</span>
                       </div>
                       <div>
@@ -235,7 +241,7 @@ export default function Home() {
 
                   <div className="grid grid-cols-3 gap-6 mb-8">
                     <div className="bg-gradient-to-br from-[#ff5c00]/10 to-orange-100 rounded-2xl p-6">
-                      <div className="w-10 h-10 bg-[#ff5c00] rounded-xl mb-4"></div>
+                      <div className="w-10 h-10 bg-[#f0b90b] rounded-xl mb-4"></div>
                       <div className="h-6 bg-gray-200 rounded mb-2"></div>
                       <div className="h-4 bg-gray-100 rounded w-2/3"></div>
                     </div>
@@ -254,7 +260,7 @@ export default function Home() {
                   <div className="bg-gray-50 rounded-2xl p-6">
                     <div className="flex items-center justify-between mb-4">
                       <div className="h-5 bg-gray-200 rounded w-32"></div>
-                      <div className="w-8 h-8 bg-[#ff5c00] rounded-full flex items-center justify-center">
+                      <div className="w-8 h-8 bg-[#f0b90b] rounded-full flex items-center justify-center">
                         <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
@@ -271,19 +277,19 @@ export default function Home() {
                 {/* Stats */}
                 <div className="grid grid-cols-4 gap-8 mt-16 max-w-4xl mx-auto">
                   <div className="text-center">
-                    <div className="text-4xl font-bold text-[#ff5c00] mb-2">$2.4M+</div>
+                    <div className="text-4xl font-bold text-[#f0b90b] mb-2">$2.4M+</div>
                     <div className="text-gray-600">Total Volume</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-4xl font-bold text-[#ff5c00] mb-2">24h</div>
+                    <div className="text-4xl font-bold text-[#f0b90b] mb-2">24h</div>
                     <div className="text-gray-600">Avg. Funding</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-4xl font-bold text-[#ff5c00] mb-2">15.2%</div>
+                    <div className="text-4xl font-bold text-[#f0b90b] mb-2">15.2%</div>
                     <div className="text-gray-600">LP APY</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-4xl font-bold text-[#ff5c00] mb-2">99.8%</div>
+                    <div className="text-4xl font-bold text-[#f0b90b] mb-2">99.8%</div>
                     <div className="text-gray-600">Success Rate</div>
                   </div>
                 </div>
@@ -359,7 +365,7 @@ export default function Home() {
                         className="w-full group relative overflow-hidden"
                         style={{ animationDelay: `${index * 100}ms` }}
                       >
-                        <div className="bg-white border-2 border-gray-100 group-hover:border-[#ff5c00] rounded-3xl p-6 transition-all duration-300 group-hover:shadow-lg">
+                        <div className="bg-white border-2 border-gray-100 group-hover:border-[#f0b90b] rounded-3xl p-6 transition-all duration-300 group-hover:shadow-lg">
                           <div className="flex items-start space-x-4">
                             {/* Role Image */}
                             <div className="relative flex-shrink-0">
@@ -371,7 +377,7 @@ export default function Home() {
                                 />
                               </div>
                               {/* Selection Indicator */}
-                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#ff5c00] rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                              <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#f0b90b] rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
                                 <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                 </svg>
@@ -380,7 +386,7 @@ export default function Home() {
 
                             {/* Content */}
                             <div className="flex-1 text-left">
-                              <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-[#ff5c00] transition-colors duration-300">
+                              <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-[#f0b90b] transition-colors duration-300">
                                 {role.title}
                               </h3>
                               <p className="text-sm text-gray-600 mb-3 leading-relaxed">
@@ -405,7 +411,7 @@ export default function Home() {
 
                             {/* Arrow */}
                             <div className="flex-shrink-0 self-center">
-                              <div className="w-6 h-6 rounded-full bg-gray-100 group-hover:bg-[#ff5c00] flex items-center justify-center transition-all duration-300">
+                              <div className="w-6 h-6 rounded-full bg-gray-100 group-hover:bg-[#f0b90b] flex items-center justify-center transition-all duration-300">
                                 <svg className="w-3 h-3 text-gray-400 group-hover:text-white transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                 </svg>
@@ -423,19 +429,19 @@ export default function Home() {
                   <div className="text-center">
                     <div className="flex items-center justify-center space-x-4 text-xs text-gray-500 mb-3">
                       <div className="flex items-center space-x-1">
-                        <svg className="w-3 h-3 text-[#ff5c00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[#f0b90b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                         <span>Secure</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <svg className="w-3 h-3 text-[#ff5c00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[#f0b90b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                         <span>Fast</span>
                       </div>
                       <div className="flex items-center space-x-1">
-                        <svg className="w-3 h-3 text-[#ff5c00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[#f0b90b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span>Trusted</span>
@@ -449,7 +455,7 @@ export default function Home() {
               <>
                 {/* Connection Header */}
                 <div className="mb-8">
-                  <div className="w-20 h-20 bg-gradient-to-br from-[#ff5c00] to-orange-600 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                  <div className="w-20 h-20 bg-gradient-to-br from-[#f0b90b] to-orange-600 rounded-3xl flex items-center justify-center mx-auto mb-6">
                     <img
                       src={`/${selectedRole === 'supplier' ? 'customer' : selectedRole}.png`}
                       alt={selectedRoleData.title}
@@ -471,7 +477,7 @@ export default function Home() {
                     <div className="space-y-3">
                       {selectedRoleData.features.map((feature, idx) => (
                         <div key={idx} className="flex items-center">
-                          <div className="w-5 h-5 bg-[#ff5c00] rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                          <div className="w-5 h-5 bg-[#f0b90b] rounded-full flex items-center justify-center mr-3 flex-shrink-0">
                             <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                             </svg>
@@ -487,7 +493,7 @@ export default function Home() {
                 <div className="mb-6">
                   <div className="relative group">
                     {/* Glow Effect */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-[#ff5c00] to-orange-600 rounded-3xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
+                    <div className="absolute -inset-1 bg-gradient-to-r from-[#f0b90b] to-orange-600 rounded-3xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
 
                     {/* Custom Button */}
                     <button
@@ -497,7 +503,7 @@ export default function Home() {
                           hiddenButton.click();
                         }
                       }}
-                      className="relative w-full py-4 px-6 bg-gradient-to-r from-[#ff5c00] to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold text-lg rounded-3xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center space-x-3"
+                      className="relative w-full py-4 px-6 bg-gradient-to-r from-[#f0b90b] to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold text-lg rounded-3xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center space-x-3"
                     >
                       {/* Icon */}
                       <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
@@ -540,13 +546,13 @@ export default function Home() {
                 <div className="text-center">
                   <div className="flex items-center justify-center space-x-4 text-xs text-gray-500">
                     <div className="flex items-center space-x-1">
-                      <svg className="w-3 h-3 text-[#ff5c00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="w-3 h-3 text-[#f0b90b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                       </svg>
                       <span>256-bit SSL</span>
                     </div>
                     <div className="flex items-center space-x-1">
-                      <svg className="w-3 h-3 text-[#ff5c00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="w-3 h-3 text-[#f0b90b]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <span>Audited Contracts</span>
@@ -570,7 +576,7 @@ export default function Home() {
                           setIsRedirecting(true);
                           router.push('/dashboard/supplier');
                         }}
-                        className="w-full py-3 bg-[#ff5c00] text-white rounded-2xl font-semibold hover:bg-orange-600 transition-colors"
+                        className="w-full py-3 bg-[#f0b90b] text-white rounded-2xl font-semibold hover:bg-orange-600 transition-colors"
                       >
                         Enter Dashboard →
                       </button>

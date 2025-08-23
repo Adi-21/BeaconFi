@@ -15,6 +15,8 @@ import { toast } from 'react-toastify';
 import { generateEIP681URI } from '@/utils/eip681';
 import { useWallets } from '@privy-io/react-auth';
 import Link from 'next/link';
+import { useGreenfieldUpload } from '@/hooks/useGreenfieldUpload';
+import { addGreenfieldToMetamask } from '@/lib/greenfield/metamask';
 
 export function InvoiceInterface() {
   const { wallets } = useWallets();
@@ -32,6 +34,7 @@ export function InvoiceInterface() {
     userInvoices,
     fetchUserInvoices
   } = useInvoiceNFT(address as `0x${string}`);
+  const { upload: uploadToGreenfield, isUploading: gfUploading, error: gfError } = useGreenfieldUpload();
 
   // Debug userInvoices state
   React.useEffect(() => {
@@ -287,6 +290,17 @@ export function InvoiceInterface() {
                   <li>• <strong>Instant NFT:</strong> Creates invoice NFT in complete background</li>
                   <li>• <strong>Perfect UX:</strong> Users don&apos;t need blockchain knowledge</li>
                 </ul>
+                {process.env.NEXT_PUBLIC_USE_GREENFIELD === 'true' && (
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={() => addGreenfieldToMetamask().catch(err => console.error(err))}
+                      className="text-xs px-3 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700"
+                    >
+                      Add BNB Greenfield Testnet to MetaMask
+                    </button>
+                  </div>
+                )}
               </div>
               
               {/* Seamless Execution Progress */}
@@ -376,20 +390,40 @@ export function InvoiceInterface() {
                       setUploading(true);
                       setUploadError(null);
                       try {
-                        const formData = new FormData();
-                        formData.append('file', file);
-                        const response = await fetch('/api/upload-to-ipfs', {
-                          method: 'POST',
-                          body: formData,
-                        });
-                        if (!response.ok) {
-                          const error = await response.json();
-                          throw new Error(error.error || 'Failed to upload to IPFS');
+                        if (process.env.NEXT_PUBLIC_USE_GREENFIELD === 'true' && address) {
+                          const objectName = `${newInvoice.uniqueId}-${file.name}`;
+                          const bucket = process.env.NEXT_PUBLIC_GREENFIELD_BUCKET || 'beaconfi-invoices';
+                          if (process.env.NEXT_PUBLIC_GREENFIELD_BACKEND === 'true') {
+                            const form = new FormData();
+                            form.append('file', file);
+                            form.append('bucket', bucket);
+                            form.append('object', objectName);
+                            const r = await fetch('/api/upload-to-greenfield', { method: 'POST', body: form });
+                            const j = await r.json();
+                            if (!r.ok) throw new Error(j.error || 'Greenfield upload failed');
+                            setNewInvoice((prev) => ({ ...prev, metadata: j.uri }));
+                            // Store tx hash for display
+                            setInvoiceTxHash(j.txHash || '');
+                          } else {
+                            const res = await uploadToGreenfield({ owner: address, bucketName: bucket, objectName, file, visibility: 1, provider: (wallets.find(w => w.walletClientType === 'privy') as any)?.ethereumProvider || (window as any).ethereum });
+                            setNewInvoice((prev) => ({ ...prev, metadata: res.uri }));
+                          }
+                        } else {
+                          const formData = new FormData();
+                          formData.append('file', file);
+                          const response = await fetch('/api/upload-to-ipfs', {
+                            method: 'POST',
+                            body: formData,
+                          });
+                          if (!response.ok) {
+                            const error = await response.json();
+                            throw new Error(error.error || 'Failed to upload to IPFS');
+                          }
+                          const data = await response.json();
+                          setNewInvoice((prev) => ({ ...prev, metadata: data.ipfsHash }));
                         }
-                        const data = await response.json();
-                        setNewInvoice((prev) => ({ ...prev, metadata: data.ipfsHash }));
                       } catch (err: any) {
-                        setUploadError(err.message || 'Failed to upload');
+                        setUploadError(err.message || gfError || 'Failed to upload');
                         setNewInvoice((prev) => ({ ...prev, metadata: '' }));
                       } finally {
                         setUploading(false);
@@ -397,8 +431,21 @@ export function InvoiceInterface() {
                     }}
                   />
                   {uploading && <div className="text-xs text-blue-600 mt-1">Uploading...</div>}
+                  {gfUploading && <div className="text-xs text-blue-600 mt-1">Uploading to Greenfield...</div>}
                   {uploadError && <div className="text-xs text-red-600 mt-1">{uploadError}</div>}
                 </div>
+
+                {/* Greenfield confirmation */}
+                {process.env.NEXT_PUBLIC_USE_GREENFIELD === 'true' && newInvoice.metadata.startsWith('greenfield://') && (
+                  <div className="mt-2 text-xs text-green-700">
+                    Uploaded to BNB Greenfield: <span className="font-mono">{newInvoice.metadata}</span>
+                    {invoiceTxHash && (
+                      <>
+                        {' '}tx: <span className="font-mono">{invoiceTxHash}</span>
+                      </>
+                    )}
+                  </div>
+                )}
                 <div>
                   <Label htmlFor="metadata">Metadata (IPFS Hash)</Label>
                   <Textarea
