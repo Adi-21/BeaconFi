@@ -600,7 +600,7 @@ export function InvoiceInterface() {
                 <div className="mt-4 flex gap-2">
                   <Button
                     onClick={() => {
-                      window.open(`https://explorer.testnet.citrea.xyz/tx/${invoiceTxHash}`, '_blank');
+                      window.open(`https://bscscan.com/tx/${invoiceTxHash}`, '_blank');
                     }}
                     className="bg-blue-600 hover:bg-blue-700 text-white text-sm"
                     size="sm"

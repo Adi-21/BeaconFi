@@ -179,7 +179,7 @@ export function LendingInterface() {
               <div className="mt-4 p-3 bg-green-50 rounded-lg">
                 <p className="text-sm text-green-800 mb-2">✅ Deposit completed successfully!</p>
                 <a
-                  href={`https://explorer.testnet.citrea.xyz/tx/${depositTxHash}`}
+                  href={`https://bscscan.com/tx/${depositTxHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-green-600 hover:underline"

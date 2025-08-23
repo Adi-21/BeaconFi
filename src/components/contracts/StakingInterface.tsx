@@ -75,7 +75,7 @@ export function StakingInterface() {
           autoClose: 5000,
           onClick: () => {
             if (data.txHash) {
-              window.open(`https://explorer.testnet.citrea.xyz/tx/${data.txHash}`, '_blank');
+              window.open(`https://bscscan.com/tx/${data.txHash}`, '_blank');
             }
           }
         });
@@ -205,7 +205,7 @@ export function StakingInterface() {
           autoClose: 8000,
           onClick: () => {
             if (result.stakingHash) {
-              window.open(`https://explorer.testnet.citrea.xyz/tx/${result.stakingHash}`, '_blank');
+              window.open(`https://bscscan.com/tx/${result.stakingHash}`, '_blank');
             }
           }
         });
@@ -381,7 +381,7 @@ export function StakingInterface() {
                 <div className="mt-4 flex gap-2">
                   <Button
                     onClick={() => {
-                      window.open(`https://explorer.testnet.citrea.xyz/tx/${minterRoleTxHash}`, '_blank');
+                      window.open(`https://bscscan.com/tx/${minterRoleTxHash}`, '_blank');
                     }}
                     className="bg-blue-600 hover:bg-blue-700 text-white text-sm"
                     size="sm"

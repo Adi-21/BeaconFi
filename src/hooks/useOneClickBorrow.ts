@@ -119,16 +119,16 @@ export function useOneClickBorrow(wallets?: any[]) {
 
       // CRITICAL FIX: Wait for ACTUAL transaction confirmation like traditional borrow
       console.log('⏳ Waiting for NFT approval to be confirmed...');
-      toast.info('⏳ Confirming NFT approval on Citrea blockchain... This may take 30-60 seconds.', { autoClose: 8000 });
+      toast.info('⏳ Confirming NFT approval on BSC blockchain... This may take 30-60 seconds.', { autoClose: 8000 });
       
       if (publicClient && approvalTx.hash) {
-        console.log('⏱️ Waiting for ACTUAL approval transaction confirmation on Citrea testnet...');
+        console.log('⏱️ Waiting for ACTUAL approval transaction confirmation on BSC testnet...');
         console.log('📋 Transaction hash:', approvalTx.hash);
         
         try {
           const receipt = await publicClient.waitForTransactionReceipt({ 
             hash: approvalTx.hash as `0x${string}`,
-            timeout: 60000 // 60 second timeout for Citrea testnet
+            timeout: 60000 // 60 second timeout for BSC testnet
           });
           
           console.log('✅ Approval transaction CONFIRMED!', {
@@ -556,7 +556,7 @@ export function useOneClickBorrow(wallets?: any[]) {
           contractState: {
             lendingPoolAddress: batchCalls[1].to,
             invoiceNFTAddress: batchCalls[0].to,
-            network: 'Citrea Testnet'
+            network: 'BSC Testnet'
           }
         };
         
@@ -604,7 +604,7 @@ export function useOneClickBorrow(wallets?: any[]) {
         {
           autoClose: 8000,
           onClick: () => {
-            window.open(`https://explorer.testnet.citrea.xyz/tx/${borrowTx.hash}`, '_blank');
+            window.open(`https://bscscan.com/tx/${borrowTx.hash}`, '_blank');
           }
         }
       );

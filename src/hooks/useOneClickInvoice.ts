@@ -116,7 +116,7 @@ export function useOneClickInvoice(wallets?: any[]) {
         {
           autoClose: 8000,
           onClick: () => {
-            window.open(`https://explorer.testnet.citrea.xyz/tx/${mintTx.hash}`, '_blank');
+            window.open(`https://bscscan.com/tx/${mintTx.hash}`, '_blank');
           }
         }
       );
@@ -141,7 +141,7 @@ export function useOneClickInvoice(wallets?: any[]) {
             💡 Possible causes:
             • Insufficient BEE balance for gas
             • Contract validation failed
-            • Network congestion on Citrea testnet
+            • Network congestion on BSC testnet
             🏠 Try: Go to Home page → Claim more tokens
             🔄 Or use traditional invoice creation method below`,
             { autoClose: 12000 }
